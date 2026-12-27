@@ -92,7 +92,7 @@ def build_xlsx(rows, path):
         ws.column_dimensions[col].width = w
     for row in ws.iter_rows(min_row=2, max_row=last):
         row[1].number_format = row[8].number_format = "dd/mm/yyyy"
-        row[6].number_format = row[7].number_format = 'Â£#,##0'
+        row[6].number_format = row[7].number_format = '£#,##0'
     ws.conditional_formatting.add(
         f"K2:K{last}", CellIsRule(operator="greaterThan", formula=["0"],
                                   font=Font(color=RED, bold=True),
@@ -122,7 +122,7 @@ def build_xlsx(rows, path):
         lc.value, vc.value = label, formula
         lc.font = Font(color="666666", size=10)
         vc.font = Font(bold=True, size=16, color=RED if label == "Overdue" else NAVY)
-        vc.number_format = "0" if label == "Invoices" else 'Â£#,##0'
+        vc.number_format = "0" if label == "Invoices" else '£#,##0'
         for c in (lc, vc):
             c.fill = PatternFill("solid", fgColor=GREY)
             c.alignment = Alignment(horizontal="center")
@@ -136,18 +136,18 @@ def build_xlsx(rows, path):
         r = 10 + k
         db.cell(row=r, column=2, value=m).number_format = "mmm yyyy"
         db.cell(row=r, column=3, value=(f'=SUMIFS({rng("H")},{rng("B")},">="&B{r},'
-                                        f'{rng("B")},"<"&EDATE(B{r},1))')).number_format = 'Â£#,##0'
+                                        f'{rng("B")},"<"&EDATE(B{r},1))')).number_format = '£#,##0'
     for k, g in enumerate(REGIONS):
         r = 10 + k
         db.cell(row=r, column=6, value=g)
-        db.cell(row=r, column=7, value=f'=SUMIFS({rng("H")},{rng("C")},F{r})').number_format = 'Â£#,##0'
+        db.cell(row=r, column=7, value=f'=SUMIFS({rng("H")},{rng("C")},F{r})').number_format = '£#,##0'
     for row in db.iter_rows(min_row=9, max_row=15, min_col=2, max_col=7):
         for c in row:
             if c.column in (2, 3, 6, 7) and (c.row <= 15 if c.column < 4 else c.row <= 13):
                 c.border = Border(bottom=thin)
 
     ch = BarChart()
-    ch.title, ch.y_axis.title, ch.legend = "Monthly revenue", "Â£", None
+    ch.title, ch.y_axis.title, ch.legend = "Monthly revenue", "£", None
     ch.add_data(Reference(db, min_col=3, min_row=9, max_row=15), titles_from_data=True)
     ch.set_categories(Reference(db, min_col=2, min_row=10, max_row=15))
     ch.height, ch.width = 7.5, 15
@@ -178,7 +178,7 @@ def build_xlsx(rows, path):
 
 
 def gbp(v):
-    return f"Â£{v:,.0f}"
+    return f"£{v:,.0f}"
 
 
 def build_png(agg, path):
@@ -188,7 +188,7 @@ def build_png(agg, path):
     f_t, f_s = _font(BOLD, 42), _font(REG, 20)
     f_k, f_kv = _font(REG, 20), _font(BOLD, 38)
     d.text((60, 40), "Excel dashboard: invoices & cash collection", font=f_t, fill="#1B1B1B")
-    d.text((60, 100), f"Live formulas, no macros Â· report date {AS_OF:%d/%m/%Y} Â· fictional data",
+    d.text((60, 100), f"Live formulas, no macros · report date {AS_OF:%d/%m/%Y} · fictional data",
            font=f_s, fill="#666666")
 
     tiles = [("Total invoiced", gbp(agg["total"]), "#1F3A5F"), ("Paid", gbp(agg["paid"]), "#1F7A4D"),
